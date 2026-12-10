@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generation": 5,
-  "generatedAt": "2026-11-15T13:07:26Z",
+  "generation": 6,
+  "generatedAt": "2026-12-10T15:52:23Z",
   "rules": [
     {
       "id": "tracking.utm",
@@ -392,6 +392,43 @@
           "type": "removeParameters",
           "select": {
             "prefix": "pd_rd_"
+          }
+        }
+      ],
+      "source": "builtIn",
+      "category": "shopping"
+    },
+    {
+      "id": "shopping.aliexpress",
+      "name": "AliExpress tracking",
+      "description": "Page-view, scene, session and affiliate tags on AliExpress links. Suffix match covers country subdomains (pt., m., …) and aliexpress.us. Only listed names are removed: unlisted parameters are kept because their effect on the page is unverified. pdp_npi deliberately KEPT: device check on 10 Dec 2026 showed it carries the selected size and price — stripping it showed the first size at a different price. Affiliate tags are stripped, consistent with the Amazon tag.",
+      "matcher": {
+        "type": "host",
+        "suffix": [
+          "aliexpress.com",
+          "aliexpress.us"
+        ]
+      },
+      "actions": [
+        {
+          "type": "removeParameters",
+          "select": {
+            "names": [
+              "spm",
+              "gps-id",
+              "scm",
+              "scm_id",
+              "scm-url",
+              "pvid",
+              "_t",
+              "pdp_ext_f",
+              "utparam-url",
+              "curPageLogUid",
+              "browser_id",
+              "aff_trace_key",
+              "aff_platform",
+              "m_page_id"
+            ]
           }
         }
       ],

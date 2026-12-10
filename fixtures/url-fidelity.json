@@ -169,6 +169,8 @@
       "expected": "https://theguardian.com/technology/2026/nov/15/synthetic-article",
       "removed": ["CMP"],
       "modified": true
-    }
+    },
+    {"name": "aliexpress-item-tracking-removed", "input": "https://pt.aliexpress.com/item/1005000000000001.html?spm=a2g0o.synthetic.0.0.000000000000&gps-id=synthetic-scene&scm=1007.0.0.synthetic&scm_id=1007.0.0.synthetic&scm-url=1007.0.0.synthetic&pvid=00000000-0000-4000-8000-000000000000&_t=gps-id%3Asynthetic-scene%2Cpvid%3A00000000-0000-4000-8000-000000000000&pdp_ext_f=%7B%22order%22%3A%220%22%2C%22fromPage%22%3A%22synthetic%22%7D&pdp_npi=4%40dis%21EUR%210.00%210.00%21%21%21%21%21%40synthetic-cohort&utparam-url=scene%3Asynthetic%7Cquery_from%3A&curPageLogUid=SyntheticUid1&browser_id=00000000000000000000000000000000&aff_trace_key=synthetic-aff-trace-key&aff_platform=msite&m_page_id=synthetic-page-id", "expected": "https://pt.aliexpress.com/item/1005000000000001.html?pdp_npi=4%40dis%21EUR%210.00%210.00%21%21%21%21%21%40synthetic-cohort", "removed": ["spm", "gps-id", "scm", "scm_id", "scm-url", "pvid", "_t", "pdp_ext_f", "utparam-url", "curPageLogUid", "browser_id", "aff_trace_key", "aff_platform", "m_page_id"], "modified": true},
+    {"name": "aliexpress-sku-survives-tracking-removed", "input": "https://pt.aliexpress.com/item/1005000000000001.html?spm=a2g0o.synthetic.0.0.000000000000&skuId=12000000000000001&pdp_npi=4%40dis%21EUR%210.00%210.00%21%21%21%21%21%40synthetic-cohort&aff_platform=msite", "expected": "https://pt.aliexpress.com/item/1005000000000001.html?skuId=12000000000000001&pdp_npi=4%40dis%21EUR%210.00%210.00%21%21%21%21%21%40synthetic-cohort", "removed": ["spm", "aff_platform"], "modified": true}
   ]
 }
