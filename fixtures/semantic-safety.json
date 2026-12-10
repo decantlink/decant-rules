@@ -369,6 +369,10 @@
       "expected": "https://www.theguardian.com.example.org/article?CMP=Share_iOSApp_Other",
       "removed": [],
       "modified": false
-    }
+    },
+    {"name": "aliexpress-sku-id-kept", "input": "https://pt.aliexpress.com/item/1005000000000001.html?skuId=12000000000000001&spm=a2g0o.synthetic.0.0.000000000000", "expected": "https://pt.aliexpress.com/item/1005000000000001.html?skuId=12000000000000001", "removed": ["spm"], "modified": true, "note": "ASSUMED functional, not verified: skuId is the name of the variant id in AliExpress data, and no listed name matches it. Kept because the rule only strips names it lists. Verify on a device before relying on it."},
+    {"name": "aliexpress-us-host-covered", "input": "https://www.aliexpress.us/item/1005000000000001.html?spm=a2g0o.synthetic.0.0.000000000000&sku_id=12000000000000001", "expected": "https://www.aliexpress.us/item/1005000000000001.html?sku_id=12000000000000001", "removed": ["spm"], "modified": true, "note": "ASSUMED functional, not verified (sku_id)."},
+    {"name": "aliexpress-host-lookalike-kept", "input": "https://www.aliexpress.com.example.org/item/1.html?spm=a2g0o.synthetic", "expected": "https://www.aliexpress.com.example.org/item/1.html?spm=a2g0o.synthetic", "removed": [], "modified": false},
+    {"name": "aliexpress-pdp-npi-kept", "input": "https://pt.aliexpress.com/item/1005000000000001.html?spm=a2g0o.synthetic.0.0.000000000000&pdp_npi=6%40dis%21EUR%2110.00%2114.00%21%21%40synthetic-selected-sku", "expected": "https://pt.aliexpress.com/item/1005000000000001.html?pdp_npi=6%40dis%21EUR%2110.00%2114.00%21%21%40synthetic-selected-sku", "removed": ["spm"], "modified": true, "note": "VERIFIED on a device (10 Dec 2026): pdp_npi carries the selected size and price. Without it the page showed the first size at a different price; with it, the shared size and price."}
   ]
 }
