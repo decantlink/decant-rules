@@ -13,10 +13,11 @@ SCHEMA.md                  the normative contract — read this first
 schema/rule.schema.json    JSON Schema for one rule
 schema/bundle.schema.json  JSON Schema for the delivery bundle
 rules/*.json               authoring source — per-category, human-reviewed
-dist/rules.bundle.json     compiled delivery bundle + .sig (built and signed locally, committed)
+dist/rules.bundle.json     compiled delivery bundle + its two .sig files (built and signed locally, committed)
+keys/                      pinned public keys
 fixtures/url-fidelity.json acceptance corpus for engines (surgical-splice fidelity)
 fixtures/semantic-safety.json  functional parameters the rules must never strip
-tools/                     bundle build, generation check, signing
+tools/                     bundle build, generation check, signing, signature verify
 ```
 
 ## Contributing a rule
@@ -31,21 +32,30 @@ tools/                     bundle build, generation check, signing
 ## Delivery & integrity
 
 `rules/*.json` are compiled into `dist/rules.bundle.json` with a monotonic `generation`, and
-the exact bytes are signed (Ed25519, detached `.sig`) locally by the maintainer; CI only
-verifies. Clients verify the signature over the served bytes before parsing, and refuse a
-bundle whose `generation` isn't higher than the one they hold. See SCHEMA.md §5.
+the exact bytes are signed twice, with Ed25519 (`rules.bundle.json.sig`) and with the
+post-quantum ML-DSA-87 (`rules.bundle.json.mldsa87.sig`), locally by the maintainer; CI only
+verifies. Clients verify the signatures over the served bytes before parsing: builds that pin
+both keys require both, and older builds verify the Ed25519 file alone. They refuse a bundle
+whose `generation` isn't higher than the one they hold. See SCHEMA.md §5.
 
 ## Publishing
 
-Merging to `main` publishes. Apps download `dist/rules.bundle.json` and its `.sig` from
+Merging to `main` publishes. Apps download `dist/rules.bundle.json` and its signatures from
 `https://raw.githubusercontent.com/decantlink/decant-rules/main/dist/`, which GitHub caches
 for about 5 minutes, so devices see a merge within minutes of their next check.
 
 1. Open a PR with the `rules/*.json` change and any fixture updates.
 2. Rebuild the bundle: `tools/build-bundle.sh --bump` (generation + 1, `generatedAt` = now).
-3. The maintainer signs in their own terminal with `swift tools/sign-bundle.swift`, entering the
-   managed key at the hidden prompt (or piping it in), and commits the `.sig`.
-4. CI checks the schema, rules-vs-bundle consistency, the signature, the +1 generation rule,
+3. The maintainer signs in their own terminal, on macOS 26 or later, with
+   `swift tools/sign-bundle.swift`. At the hidden prompt (or on stdin) they enter the Ed25519 key
+   and then the ML-DSA-87 seed, 64 hex characters each, separated by a space. The signer writes
+   both `.sig` files only after both verify, and the maintainer commits both.
+4. CI checks the schema, rules-vs-bundle consistency, both signatures, the +1 generation rule,
    and runs the fixtures against the real engine.
 5. Merge = publish. If `main` gained a publish meanwhile, take its `dist/`, bump and sign again.
    A bad publish is fixed by another +1 publish, never by lowering `generation`.
+
+The ML-DSA-87 key is created once, by the maintainer in their own terminal:
+`swift tools/generate-mldsa87-key.swift` writes `keys/managed_mldsa87_public.key` and prints the
+seed once for the password manager. Until that public key is committed, the signer and CI use
+Ed25519 alone.

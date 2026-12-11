@@ -151,12 +151,28 @@ Delivery bundle (`dist/rules.bundle.json`):
 ```
 
 ### 5.1 Signing — sign the exact bytes
-- A **detached Ed25519 signature** over the **exact served bytes** of the bundle file,
-  published alongside as `rules.bundle.json.sig`.
-- The public key is **pinned in the app binary**. The private key is never committed.
-  Bundles are **signed locally by the maintainer with a managed key held in a password
-  manager; CI only verifies** and never holds the key. Bundles before generation 2 were
-  signed with a development key (public half: `keys/dev_public.key`).
+- **Two detached signatures** over the **exact served bytes** of the bundle file, published
+  alongside it:
+
+  | File | Algorithm | Size | Public key |
+  |---|---|---|---|
+  | `rules.bundle.json.sig` | Ed25519 | 64 B | `keys/managed_public.key` (32 B raw) |
+  | `rules.bundle.json.mldsa87.sig` | ML-DSA-87 (FIPS 204), **empty context** | 4,627 B | `keys/managed_mldsa87_public.key` (2,592 B raw) |
+
+- **Both must verify.** A client that knows both keys accepts a bundle only if both signatures
+  are present and valid; a missing, invalid or swapped signature rejects the bundle. There is no
+  downgrade to one signature.
+- **The verifier is chosen by client policy and the signature's file name**, never by the
+  bundle. No `alg` field or key id is read before verification, because nothing in the bundle is
+  trusted until it verifies.
+- **`rules.bundle.json.sig` stays Ed25519, unchanged in name, size and meaning**, for older
+  builds that verify only that file.
+- Until `keys/managed_mldsa87_public.key` is committed, bundles carry the Ed25519 signature only.
+  From the first bundle signed with both, every bundle carries both.
+- The public keys are **pinned in the app binary**. Private keys are never committed. Bundles are
+  **signed locally by the maintainer with managed keys held in a password manager** (the
+  ML-DSA-87 key as its 32-byte seed); **CI only verifies** and never holds a key. Bundles before
+  generation 2 were signed with a development key (public half: `keys/dev_public.key`).
 - Verification order: **fetch bytes → verify signature over those bytes → only then parse.**
   Never canonicalize or re-serialize before verifying (JSON is not byte-stable; re-serialization
   is an attack surface).
@@ -164,8 +180,9 @@ Delivery bundle (`dist/rules.bundle.json`):
   signed bundle and goes through the same verify-then-parse path. No "trusted because local."
 
 ### 5.2 Anti-rollback
-- `generation` is a monotonic integer, incremented by **exactly 1** on every change to
-  `dist/rules.bundle.json`; CI enforces this against `main`. No skipped numbers, no dates.
+- `generation` is a monotonic integer, incremented by **exactly 1** on every change under
+  `dist/`, a signature file alone included; CI enforces this against `main`. No skipped numbers,
+  no dates.
 - **Fixes roll forward, never back.** A bad publish is corrected by a new bundle at +1;
   `generation` is never lowered.
 - The client **refuses a bundle whose `generation` ≤ the cached one**, even if validly signed —
@@ -177,6 +194,15 @@ bundle's worst case is over-removal (broken links) or under-removal (missed trac
 not catastrophic. The catastrophic blast radius (redirect → phishing) only appears with route
 actions. Signing ships now anyway because it is cheap and establishes the single verify path
 before routing exists.
+
+- **Freeze.** Clients check `generation` only after the signature verifies, and keep the highest
+  one they have seen. A forged bundle with a huge `generation` therefore makes every later
+  legitimate bundle fail as a rollback. Clients stay on the forged rules until an app update
+  ships a new pinned key.
+- **Parameter injection raises the stakes.** A signed bundle that can add parameters to a URL
+  (for example custom rules that inject one) has the route-action blast radius: affiliate fraud,
+  tracking injection and open-redirect phishing. Such rules stay out of the signed bundle until
+  the second signature (§5.1) ships in the app.
 
 ### 5.4 Breaking delivery changes
 A breaking delivery schema publishes at a new versioned URL. Existing versioned feeds remain
