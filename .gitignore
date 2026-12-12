@@ -1,4 +1,6 @@
 .DS_Store
 *.sig
 !dist/rules.bundle.json.sig
+!dist/rules.bundle.json.mldsa87.sig
 keys/dev_private.key
+tools/verify-bundle/.build/
