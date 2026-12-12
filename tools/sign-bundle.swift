@@ -4,9 +4,9 @@ import CryptoKit
 import Foundation
 
 // Run by the maintainer in their own terminal, never through an agent session, so the keys never
-// land in a transcript. Run from the repo root, on macOS 26 or later. Input, at the hidden prompt
-// or on stdin: the Ed25519 key, then the ML-DSA-87 seed, each as 64 hex characters, separated by
-// a space or a newline. Writes both signatures only after both verify.
+// land in a transcript. Run from the repo root, on macOS 26 or later. Input: the Ed25519 key, then
+// the ML-DSA-87 seed, each as 64 hex characters, on one line separated by a space at the hidden
+// prompt (stdin also accepts a newline). Writes both signatures only after both verify.
 
 let bundleURL = URL(fileURLWithPath: "dist/rules.bundle.json")
 let ed25519SignatureURL = URL(fileURLWithPath: "dist/rules.bundle.json.sig")
@@ -31,7 +31,7 @@ func readKeys() -> [String] {
   var keys: [String] = []
   var buffer = [CChar](repeating: 0, count: 512)
   defer { buffer.withUnsafeMutableBufferPointer { _ = memset_s($0.baseAddress, $0.count, 0, $0.count) } }
-  // A one-line entry fills one read; a two-line paste fills the second read too.
+  // readpassphrase can drop a pasted line after the first, so a missing seed gets its own prompt.
   while keys.count < expectedKeyCount {
     let prompt =
       keys.isEmpty
